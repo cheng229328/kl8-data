@@ -84,7 +84,8 @@ def parse_rows(text, kind):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # Actions 服务器为 UTC，转北京时间，保证页面「更新于」显示正确
+    now = (datetime.datetime.utcnow() + datetime.timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S")
     summary = []
     for key, txt, name, kind in GAMES:
         try:
