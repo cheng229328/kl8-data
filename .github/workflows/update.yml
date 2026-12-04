@@ -1,0 +1,39 @@
+name: update-data
+
+on:
+  schedule:
+    - cron: '3 2 * * *'   # 北京时间每天 10:03
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest lottery data
+        run: python scripts/update_cloud.py
+
+      - name: Commit & push if changed
+        run: |
+          git config user.name "kl8-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "auto update $(date -u +%FT%TZ)"
+            git push
+          fi
