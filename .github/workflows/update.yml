@@ -2,7 +2,10 @@ name: update-data
 
 on:
   schedule:
-    - cron: '3 2 * * *'   # 北京时间每天 10:03
+    # GitHub 免费版定时任务常有数十分钟~数小时延迟，实测每天固定晚约 8 小时，
+    # 单点定时会错过当晚 21:30 开奖。改为每小时抓一次：
+    # 开奖后 1 小时内必有一次成功抓取，且数据无变化时不提交、不产生噪音。
+    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:
