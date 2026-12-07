@@ -98,6 +98,20 @@ def main():
             continue
         rows.reverse()                       # 文件升序 → 新期在前
         rows = rows[:KEEP]
+        latest = rows[0]
+        path = os.path.join(OUT, key + ".json")
+        # 数据没变化就不重写文件：updatedAt 保持「数据真正更新的时刻」，
+        # 且每小时抓取不会产生无意义的 git 提交
+        try:
+            with io.open(path, encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("periods") == rows:
+                print("[SKIP] %s 无新数据，最新仍为 %s(%s)" % (key, latest["p"], latest["d"]))
+                summary.append("%s=%s(%s) 无变化" % (key, latest["p"], latest["d"]))
+                time.sleep(4)
+                continue
+        except Exception:
+            pass                             # 文件不存在/损坏 → 正常写入
         out = {
             "name": name,
             "source": "https://data.17500.cn/" + txt,
@@ -107,10 +121,8 @@ def main():
             "note": "云端彩皇网全量解析",
             "periods": rows,
         }
-        path = os.path.join(OUT, key + ".json")
         with io.open(path, "w", encoding="utf-8") as f:
             json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
-        latest = rows[0]
         summary.append("%s=%s(%s) 共%d期" % (key, latest["p"], latest["d"], len(rows)))
         time.sleep(4)                        # 避开彩皇网限流（连续请求易 429）
     if len(summary) < 4:
